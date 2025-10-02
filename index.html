@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>लग्न-गणक - Lagna & Pushkar Navamsa Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🕉️ लग्न-गणक</h1>
+            <h2>Lagna & Pushkar Navamsa Calculator</h2>
+            <p class="date-info" id="currentDateTime">Current Time: Loading...</p>
+        </header>
+
+        <!-- Location & Time Selection -->
+        <section class="controls-section">
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label class="form-label" for="dateInput">Select Date</label>
+                    <input type="date" id="dateInput" class="form-control" value="2025-10-03">
+                </div>
+                <div class="form-group location-search-group">
+                    <label class="form-label" for="locationSearch">Search Location</label>
+                    <div class="location-search-container">
+                        <input type="text" id="locationSearch" class="form-control" 
+                               placeholder="Enter city, state, country (e.g., Mumbai, India)">
+                        <button id="currentLocationBtn" class="btn btn--outline current-location-btn">📍 Current Location</button>
+                        <div id="searchSuggestions" class="search-suggestions hidden"></div>
+                        <div class="search-status" id="searchStatus"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="coordinatesDisplay">Selected Location</label>
+                    <div id="coordinatesDisplay" class="coordinate-display">
+                        <div class="location-name">Mumbai, Maharashtra, India</div>
+                        <div class="coordinates">19.08°N, 72.88°E</div>
+                        <div class="timezone">Asia/Kolkata (GMT+5:30)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="getLagnaBtn" class="btn btn--primary btn--lg">🔮 Show Lagna Schedule</button>
+                <button id="getCurrentLagnaBtn" class="btn btn--secondary">⏰ Current Lagna</button>
+            </div>
+        </section>
+
+        <!-- Live Clock -->
+        <section class="live-clock-section">
+            <div class="live-clock">
+                <h3>🕰️ Live Time (IST)</h3>
+                <div class="clock-display" id="liveTime">00:00:00</div>
+                <div class="timezone-info" id="timezoneInfo">Asia/Kolkata (GMT+5:30)</div>
+            </div>
+        </section>
+
+        <!-- Current Lagna Display -->
+        <section id="currentLagnaSection" class="current-lagna-section hidden">
+            <div class="current-lagna-card">
+                <h3>🌅 Current Rising Sign (Lagna)</h3>
+                <div id="currentLagnaDetails" class="lagna-details"></div>
+                <div class="countdown-section">
+                    <h4>⏳ Time Remaining in Current Lagna</h4>
+                    <div id="lagnaCountdown" class="countdown-display">--:--:--</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rashi Search -->
+        <section class="search-section">
+            <div class="search-card">
+                <h3>🔍 Search Specific Rashi</h3>
+                <div class="search-controls">
+                    <input type="text" id="rashiSearchInput" class="form-control" 
+                           placeholder="Enter rashi name (e.g., Leo, Virgo, Kanya, कन्या)">
+                    <button id="searchBtn" class="btn btn--primary">Search</button>
+                    <button id="clearSearchBtn" class="btn btn--outline">Clear</button>
+                </div>
+                <div class="search-examples">
+                    <strong>Examples:</strong> Leo, Virgo, Kanya, कन्या, सिंह, Simha
+                </div>
+            </div>
+        </section>
+
+        <!-- Rashi Details Results -->
+        <section id="rashiDetailsSection" class="rashi-details-section hidden">
+            <div class="rashi-details-card">
+                <h3 id="rashiDetailsTitle">Rashi Details</h3>
+                <div id="rashiDetailsContent"></div>
+            </div>
+        </section>
+
+        <!-- Lagna Timeline -->
+        <section id="lagnaTimelineSection" class="lagna-timeline-section">
+            <div class="timeline-card">
+                <h3>📅 Daily Lagna Schedule</h3>
+                <div class="timeline-date" id="timelineDate">Loading...</div>
+                <div class="timeline-legend">
+                    <div class="legend-item">
+                        <span class="legend-color current-color"></span>
+                        <span>Current Lagna</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color pushkar-color"></span>
+                        <span>Pushkar Navamsa Active</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color clickable-indicator"></span>
+                        <span>Click to expand Navamsa details</span>
+                    </div>
+                </div>
+                <div id="lagnaTimeline" class="lagna-timeline"></div>
+            </div>
+        </section>
+
+        <!-- Pushkar Navamsa Rules -->
+        <section class="pushkar-rules-section">
+            <div class="rules-card">
+                <h3>✨ Pushkar Navamsa Rules</h3>
+                <div class="rules-explanation">
+                    <p>Pushkar Navamsa are the most auspicious periods within each Lagna for performing important activities, starting new ventures, and making significant decisions.</p>
+                </div>
+                <div class="rules-grid">
+                    <div class="rule-item fire-element">
+                        <div class="element-icon">🔥</div>
+                        <div class="rule-content">
+                            <h4>Fire Signs (अग्नि तत्व)</h4>
+                            <p>Aries • Leo • Sagittarius<br>मेष • सिंह • धनु</p>
+                            <strong>7th & 9th Navamsa are Pushkar</strong>
+                        </div>
+                    </div>
+                    <div class="rule-item earth-element">
+                        <div class="element-icon">🌍</div>
+                        <div class="rule-content">
+                            <h4>Earth Signs (पृथ्वी तत्व)</h4>
+                            <p>Taurus • Virgo • Capricorn<br>वृष • कन्या • मकर</p>
+                            <strong>3rd & 5th Navamsa are Pushkar</strong>
+                        </div>
+                    </div>
+                    <div class="rule-item air-element">
+                        <div class="element-icon">💨</div>
+                        <div class="rule-content">
+                            <h4>Air Signs (वायु तत्व)</h4>
+                            <p>Gemini • Libra • Aquarius<br>मिथुन • तुला • कुम्भ</p>
+                            <strong>6th & 8th Navamsa are Pushkar</strong>
+                        </div>
+                    </div>
+                    <div class="rule-item water-element">
+                        <div class="element-icon">💧</div>
+                        <div class="rule-content">
+                            <h4>Water Signs (जल तत्व)</h4>
+                            <p>Cancer • Scorpio • Pisces<br>कर्क • वृश्चिक • मीन</p>
+                            <strong>1st & 3rd Navamsa are Pushkar</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educational Content -->
+        <section class="education-section">
+            <div class="education-card">
+                <h3>📚 Understanding Lagna & Pushkar Navamsa</h3>
+                <div class="education-grid">
+                    <div class="education-item">
+                        <h4>🌅 What is Lagna?</h4>
+                        <p>Lagna (Ascendant) is the zodiac sign rising on the eastern horizon at any given time and location. It changes approximately every 2 hours and determines the most favorable periods for various activities.</p>
+                    </div>
+                    <div class="education-item">
+                        <h4>✨ What is Pushkar Navamsa?</h4>
+                        <p>Each Lagna period is divided into 9 equal parts called Navamsa. Certain Navamsa divisions are considered highly auspicious (Pushkar) based on the elemental nature of the sign.</p>
+                    </div>
+                    <div class="education-item">
+                        <h4>⏰ How to Use This Tool?</h4>
+                        <p>1. Search for your location<br>2. Select date and view Lagna schedule<br>3. Click on any Lagna to see Navamsa divisions<br>4. Look for highlighted Pushkar periods for important activities</p>
+                    </div>
+                    <div class="education-item">
+                        <h4>🎯 Best Times for Activities</h4>
+                        <p>Use Pushkar Navamsa periods for: starting new businesses, signing important documents, performing pujas, beginning spiritual practices, and making life-changing decisions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Export Options -->
+        <section class="export-section">
+            <div class="export-card">
+                <h3>📤 Export & Share</h3>
+                <div class="export-buttons">
+                    <button id="exportPdfBtn" class="btn btn--outline">📄 Export Schedule</button>
+                    <button id="printBtn" class="btn btn--outline">🖨️ Print Schedule</button>
+                    <button id="shareBtn" class="btn btn--outline">📤 Share Timing</button>
+                    <button id="copyBtn" class="btn btn--outline">📋 Copy Data</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>🙏 Built with traditional Vedic astrology principles</p>
+                <div class="footer-links">
+                    <span>Last Updated: <span id="lastUpdate">Never</span></span>
+                    <span>Powered by OpenStreetMap Nominatim</span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Navamsa Modal -->
+        <div id="navamsaModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="navamsaModalTitle">Navamsa Analysis</h3>
+                    <button class="modal-close" id="modalCloseBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="navamsaModalContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
